@@ -708,7 +708,7 @@ def ufloat_print_latex(*array, digit=1, format='u', style='L'):
         if not hasattr(u, 'std_dev'):
             raise TypeError(f'Expected a ufloat, got {type(u).__name__}')
 
-    output = [f'${u:.{digit}{formatt}{style}}$' for u in items]
+    output = [f'${u:.{digit}{format}{style}}$' for u in items]
     for s in output:
         print(s)
 
