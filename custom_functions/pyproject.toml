@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "custom-functions"
+dynamic = ["version"]
+description = "Helper functions for measurement data: uncertainties, fitting, data loading"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scipy",
+    "uncertainties",
+]
+
+[tool.setuptools]
+py-modules = ["custom_functions"]
+
+[tool.setuptools.dynamic]
+version = {attr = "custom_functions.__version__"}
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
