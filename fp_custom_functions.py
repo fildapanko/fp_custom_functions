@@ -691,6 +691,28 @@ def ufloat_to_latex(*array, digit=1, fmt='u', style='L'):
     return [f'${u:.{digit}{fmt}{style}}$' for u in items]
 
 
+# old name of ufloat_to_latex
+def ufloat_print_latex(*array, digit=1, format='u', style='L'):
+    """
+    Prints the ufloat as LaTeX styled code.
+    """
+    
+    items = []
+    for a in array:
+        if isinstance(a, (list, tuple, np.ndarray)):
+            items.extend(np.ravel(a))
+        else:
+            items.append(a)
+
+    for u in items:
+        if not hasattr(u, 'std_dev'):
+            raise TypeError(f'Expected a ufloat, got {type(u).__name__}')
+
+    output = [f'${u:.{digit}{fmt}{style}}$' for u in items]
+    for s in output:
+        print(s)
+
+
 # ----------------------------------------------------------------------------
 # old names (deprecated, kept so the old notebooks keep working)
 # ----------------------------------------------------------------------------
