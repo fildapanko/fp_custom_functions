@@ -20,8 +20,8 @@ __all__ = [
     # library aliases
     'pd', 'np', 'plt', 'uf', 'unp', 'umath', 'correlated_values', 'curve_fit', 'stats',
     # uncertainties
-    'unc_A', 'unc_B_digital', 'unc_B_reading', 'combine', 'expand', 'student_coef',
-    'ufloat_from_data', 'ufloat_unc_A', 'tuple_ufloat_unc_A',
+    'uncertainty_A', 'uncertainty_B_digital', 'uncertainty_B_reading', 'combine', 'expand', 'student_coef',
+    'ufloat_from_data', 'ufloat_uncertainty_A', 'tuple_ufloat_uncertainty_A',
     'weight_average', 'birge_ratio',
     # data loading
     'sheet_url', 'load_sheet', 'df_to_numpy_matrix', 'df_to_arrays',
@@ -107,7 +107,7 @@ def _weighted_mean(data):
 # ----------------------------------------------------------------------------
 
 # type A uncertainty
-def unc_A(data):
+def uncertainty_A(data):
     """
     Type A uncertainty (standard error of the mean).
 
@@ -134,7 +134,7 @@ def unc_A(data):
 
 # type B uncertainty for digital instruments
 # everything must be in the correct units; works for a single set of conditions only
-def unc_B_digital(reading, percent_reading, digits, resolution, distribution='uniform'):
+def uncertainty_B_digital(reading, percent_reading, digits, resolution, distribution='uniform'):
     """
     Type B uncertainty for digital measurements.
 
@@ -175,7 +175,7 @@ def unc_B_digital(reading, percent_reading, digits, resolution, distribution='un
 
 
 # type B uncertainty from reading the smallest division
-def unc_B_reading(division, fraction=1.0):
+def uncertainty_B_reading(division, fraction=1.0):
     """
     Type B uncertainty for reading from a scale, e.g. a ruler.
 
@@ -225,7 +225,7 @@ def combine(*u):
 
 
 # Student's coefficient
-def student_coef(confidence, dof):
+def students_coef(confidence, dof):
     """
     Student's coefficient for the given confidence level and degrees of freedom.
 
@@ -274,7 +274,7 @@ def expand(u, confidence=0.9973, dof=np.inf):
     float or array
         Expanded uncertainty.
     """
-    return u * student_coef(confidence, dof)
+    return u * students_coef(confidence, dof)
 
 
 # weighted average
@@ -316,7 +316,7 @@ def weight_average(data, confidence=None, dof=None, birge=False):
     if confidence is not None:
         if dof is None:
             dof = n - 1
-        unc = unc * student_coef(confidence, dof)
+        unc = unc * students_coef(confidence, dof)
     elif dof is not None:
         raise ValueError('dof is only used together with confidence')
 
@@ -365,11 +365,11 @@ def ufloat_from_data(data, u_B=0.0):
     """
     arr = _as_1d_float(data)
 
-    return uf(np.mean(arr), combine(unc_A(arr), u_B))
+    return uf(np.mean(arr), combine(uncertainty_A(arr), u_B))
 
 
 # ufloat from the arithmetic mean
-def ufloat_unc_A(data):
+def ufloat_uncertainty_A(data):
     """
     Converts a dataset to a ufloat (arithmetic mean +- type A uncertainty).
 
@@ -386,7 +386,7 @@ def ufloat_unc_A(data):
 
 
 # ufloat for several datasets
-def tuple_ufloat_unc_A(*data):
+def tuple_ufloat_uncertainty_A(*data):
     """
     Converts each input dataset to a ufloat (arithmetic mean +- type A uncertainty).
 
@@ -700,7 +700,7 @@ def StudCoef(confidence, dof):
     """Deprecated, use student_coef."""
     _deprecated('StudCoef', 'student_coef')
 
-    return student_coef(confidence, dof)
+    return students_coef(confidence, dof)
 
 
 # old name of ufloat_to_latex (prints unless only_return=True)
