@@ -19,7 +19,7 @@ dependencies = [
 py-modules = ["fp_custom_functions"]
 
 [tool.setuptools.dynamic]
-version = {attr = "custom_functions.__version__"}
+version = {attr = "fp_custom_functions.__version__"}
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
