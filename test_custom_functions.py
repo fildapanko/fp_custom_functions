@@ -3,41 +3,41 @@ import pandas as pd
 import pytest
 from uncertainties import ufloat as uf
 
-import custom_functions as cf
+import fp_custom_functions as cf
 
 
 # ---------- type A / type B ----------
 
-def test_unc_A_known_value():
+def test_uncertainty_A_known_value():
     # std([1, 2, 3], ddof=1) = 1, n = 3
-    assert cf.unc_A([1, 2, 3]) == pytest.approx(1 / np.sqrt(3))
+    assert cf.uncertainty_A([1, 2, 3]) == pytest.approx(1 / np.sqrt(3))
 
 
 @pytest.mark.parametrize('bad', [[1.0], [], [1, 2, np.nan], [[1, 2], [3, 4]], ['a', 'b']])
-def test_unc_A_bad_input(bad):
+def test_uncertainty_A_bad_input(bad):
     with pytest.raises(ValueError):
-        cf.unc_A(bad)
+        cf.uncertainty_A(bad)
 
 
-def test_unc_B_digital_uniform_and_limit():
+def test_uncertainty_B_digital_uniform_and_limit():
     # limit = 10 * 0.5/100 + 3 * 0.01 = 0.08
-    assert cf.unc_B_digital(10, 0.5, 3, 0.01, distribution='limit') == pytest.approx(0.08)
-    assert cf.unc_B_digital(10, 0.5, 3, 0.01) == pytest.approx(0.08 / np.sqrt(3))
+    assert cf.uncertainty_B_digital(10, 0.5, 3, 0.01, distribution='limit') == pytest.approx(0.08)
+    assert cf.uncertainty_B_digital(10, 0.5, 3, 0.01) == pytest.approx(0.08 / np.sqrt(3))
 
 
-def test_unc_B_digital_array_and_negative_reading():
-    out = cf.unc_B_digital(np.array([-10, 10]), 0.5, 3, 0.01, distribution='limit')
+def test_uncertainty_B_digital_array_and_negative_reading():
+    out = cf.uncertainty_B_digital(np.array([-10, 10]), 0.5, 3, 0.01, distribution='limit')
     assert out == pytest.approx([0.08, 0.08])
 
 
-def test_unc_B_digital_bad_distribution():
+def test_uncertainty_B_digital_bad_distribution():
     with pytest.raises(ValueError):
-        cf.unc_B_digital(10, 0.5, 3, 0.01, distribution='normal')
+        cf.uncertainty_B_digital(10, 0.5, 3, 0.01, distribution='normal')
 
 
-def test_unc_B_reading():
-    assert cf.unc_B_reading(1) == pytest.approx(1 / np.sqrt(3))
-    assert cf.unc_B_reading(1, fraction=0.5) == pytest.approx(0.5 / np.sqrt(3))
+def test_uncertainty_B_reading():
+    assert cf.uncertainty_B_reading(1) == pytest.approx(1 / np.sqrt(3))
+    assert cf.uncertainty_B_reading(1, fraction=0.5) == pytest.approx(0.5 / np.sqrt(3))
 
 
 def test_combine():
@@ -77,11 +77,11 @@ def test_ufloat_from_data():
     assert u_b.s == pytest.approx(np.sqrt(1/3 + 0.25))
 
 
-def test_ufloat_unc_A_and_tuple():
-    u = cf.ufloat_unc_A([1, 2, 3])
+def test_ufloat_uncertainty_A_and_tuple():
+    u = cf.ufloat_uncertainty_A([1, 2, 3])
     assert (u.n, u.s) == pytest.approx((2, 1 / np.sqrt(3)))
 
-    a, b = cf.tuple_ufloat_unc_A([1, 2, 3], [10, 20, 30])
+    a, b = cf.tuple_ufloat_uncertainty_A([1, 2, 3], [10, 20, 30])
     assert b.n == pytest.approx(20)
     assert b.s == pytest.approx(10 / np.sqrt(3))
 
