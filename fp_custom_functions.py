@@ -408,7 +408,7 @@ def tuple_ufloat_uncertainty_A(*data):
 # ----------------------------------------------------------------------------
 
 # link for loading Google Sheets
-def sheet_url(sheet_id, gid='0'):
+def google_sheet_url(sheet_id, gid='0'):
     """
     CSV export link of a Google Sheet (it has to be shared by link).
 
@@ -428,7 +428,7 @@ def sheet_url(sheet_id, gid='0'):
 
 
 # loading Google Sheets
-def load_sheet(sheet_id, gid='0', **read_csv_kwargs):
+def load_google_sheet(sheet_id, gid='0', **read_csv_kwargs):
     """
     Loads a Google Sheet as a dataframe, e.g. df = load_sheet('SPREADSHEET_ID', '0', decimal=',').
 
@@ -445,7 +445,7 @@ def load_sheet(sheet_id, gid='0', **read_csv_kwargs):
     -------
     dataframe
     """
-    return pd.read_csv(sheet_url(sheet_id, gid), **read_csv_kwargs)
+    return pd.read_csv(google_sheet_url(sheet_id, gid), **read_csv_kwargs)
 
 
 # loading from df into numpy, needs .T for the correct allocation
@@ -655,7 +655,7 @@ def fit(f, x, y, p0=None, sigma=None, absolute_sigma=None, correlated=True, **kw
 # ----------------------------------------------------------------------------
 
 # ufloats to LaTeX
-def ufloat_to_latex(*array, digit=1, fmt='u', style='L'):
+def ufloat_to_latex(*array, digit=1, fmt='u', style='L', mark='$'):
     """
     Formats ufloats as LaTeX strings (e.g. $1.23 \\pm 0.04$).
 
@@ -671,12 +671,27 @@ def ufloat_to_latex(*array, digit=1, fmt='u', style='L'):
         'uS' -> shorthand with the uncertainty in parentheses, e.g. 1.23(4).
     style : str
         Output style; 'L' for LaTeX.
+    mark : str or tuple(str, str) or None
+        Text put around each result (default '$').
+        '$$'        -> display math, $$1.23 \\pm 0.04$$
+        '' or None  -> no marks, 1.23 \\pm 0.04 (e.g. inside your own $...$)
+        A single string is used on both sides. Use a tuple (opening, closing)
+        when they differ, e.g. mark=(r'\\(', r'\\)').
 
     Returns
     -------
     list[str]
         One formatted string per ufloat (print them yourself if you need to).
     """
+    if mark is None:
+        mark = ''
+    if isinstance(mark, str):
+        start = end = mark
+    elif isinstance(mark, (tuple, list)) and len(mark) == 2 and all(isinstance(m, str) for m in mark):
+        start, end = mark
+    else:
+        raise TypeError('mark must be a string or a tuple of two strings (opening, closing)')
+
     items = []
     for a in array:
         if isinstance(a, (list, tuple, np.ndarray)):
@@ -688,11 +703,11 @@ def ufloat_to_latex(*array, digit=1, fmt='u', style='L'):
         if not hasattr(u, 'std_dev'):
             raise TypeError(f'Expected a ufloat, got {type(u).__name__}')
 
-    return [f'${u:.{digit}{fmt}{style}}$' for u in items]
+    return [f'{start}{u:.{digit}{fmt}{style}}{end}' for u in items]
 
 
-# old name of ufloat_to_latex
-def ufloat_print_latex(*array, digit=1, format='u', style='L'):
+# same as ufloat_to_latex, just prints it
+def ufloat_print_latex(*array, digit=1, fmt='u', style='L', mark='$'):
     """
     Prints the ufloat as LaTeX styled code.
     """
@@ -708,7 +723,7 @@ def ufloat_print_latex(*array, digit=1, format='u', style='L'):
         if not hasattr(u, 'std_dev'):
             raise TypeError(f'Expected a ufloat, got {type(u).__name__}')
 
-    output = [f'${u:.{digit}{format}{style}}$' for u in items]
+    output = [f'{mark}{u:.{digit}{fmt}{style}}{mark}' for u in items]
     for s in output:
         print(s)
 
